@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title + ' - ' : '' %>Event Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a href="/">EventHub</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                <li><a href="/events">Events</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/contact">Contact</a></li>
+                <% if (user) { %>
+                    <li class="nav-dropdown">
+                        <a href="#"><%= user.name %> ▼</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="/<%= role %>/dashboard">Dashboard</a></li>
+                            <% if (role === 'organizer') { %>
+                                <li><a href="/organizer/events">Manage Events</a></li>
+                                <li><a href="/organizer/teams">Manage Teams</a></li>
+                                <li><a href="/organizer/volunteers">Volunteers</a></li>
+                                <li><a href="/organizer/reports">Reports</a></li>
+                            <% } else if (role === 'participant') { %>
+                                <li><a href="/participant/events">Browse Events</a></li>
+                                <li><a href="/participant/teams">My Teams</a></li>
+                                <li><a href="/participant/profile">Profile</a></li>
+                            <% } else if (role === 'volunteer') { %>
+                                <li><a href="/volunteer/dashboard">My Events</a></li>
+                            <% } else if (role === 'analyst') { %>
+                                <li><a href="/analyst/registrations">Registrations</a></li>
+                                <li><a href="/analyst/teams">Team Analysis</a></li>
+                            <% } %>
+                            <li><a href="/logout">Logout</a></li>
+                        </ul>
+                    </li>
+                <% } else { %>
+                    <li><a href="/login">Login</a></li>
+                    <li><a href="/register">Register</a></li>
+                <% } %>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <%- body %>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>&copy; 2024 Event Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <% if (typeof scripts !== 'undefined') { %>
+        <% scripts.forEach(script => { %>
+            <script src="<%= script %>"></script>
+        <% }); %>
+    <% } %>
+</body>
+</html>
+

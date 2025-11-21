@@ -1,0 +1,73 @@
+<%- include('../partials/header', { title: 'Organizer Dashboard' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Organizer Dashboard</h1>
+            <p>Welcome, <%= user.name %>!</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Events</h3>
+                <p class="stat-number"><%= stats.total_events || 0 %></p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Participants</h3>
+                <p class="stat-number"><%= stats.total_participants || 0 %></p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Budget</h3>
+                <p class="stat-number">₹<%= parseFloat(stats.total_budget || 0).toLocaleString('en-IN') %></p>
+            </div>
+        </div>
+
+        <div class="quick-actions" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+            <a href="/organizer/events" class="btn btn-primary">Manage Events</a>
+            <a href="/organizer/teams" class="btn btn-primary">Manage Teams</a>
+            <a href="/organizer/volunteers" class="btn btn-primary">Assign Volunteers</a>
+            <a href="/organizer/participants" class="btn btn-primary">Manage Participants</a>
+            <a href="/organizer/reports" class="btn btn-primary">View Reports</a>
+        </div>
+
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>My Events</h2>
+                <a href="/organizer/events" class="btn btn-primary">Manage Events</a>
+            </div>
+
+            <% if (events && events.length > 0) { %>
+                <div class="events-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Event Name</th>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Venue</th>
+                                <th>Participants</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% events.forEach(event => { %>
+                                <tr>
+                                    <td><strong><%= event.name %></strong></td>
+                                    <td><span class="badge"><%= event.type %></span></td>
+                                    <td><%= new Date(event.start_datetime).toLocaleDateString() %></td>
+                                    <td><%= event.venue_name || 'TBA' %></td>
+                                    <td><%= event.participant_count || 0 %> / <%= event.capacity || 'N/A' %></td>
+                                    <td>
+                                        <a href="/events/<%= event.event_id %>" class="btn btn-sm">View</a>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <p class="no-data">No events yet. <a href="/organizer/events">Create your first event</a></p>
+            <% } %>
+        </div>
+    </div>
+
+<%- include('../partials/footer') %>
+

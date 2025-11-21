@@ -1,0 +1,64 @@
+<%- include('../partials/header', { title: 'Analyst Dashboard' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Analyst Dashboard</h1>
+            <p>Data Analytics & Insights</p>
+        </div>
+
+        <div class="analytics-section">
+            <h2>Events</h2>
+            <% if (registrations && registrations.length > 0) { %>
+                <div class="stats-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Event</th>
+                                <th>Type</th>
+                                <th>Total Registrations</th>
+                                <th>Paid</th>
+                                <th>Pending</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% registrations.forEach(reg => { %>
+                                <tr>
+                                    <td><strong><a href="/analyst/events/<%= reg.event_id %>"><%= reg.event_name %></a></strong></td>
+                                    <td><span class="badge"><%= reg.type %></span></td>
+                                    <td><%= reg.total_registrations || 0 %></td>
+                                    <td><%= reg.paid_count || 0 %></td>
+                                    <td><%= reg.pending_count || 0 %></td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <p class="no-data">No event data available.</p>
+            <% } %>
+        </div>
+
+        <!-- Analyst dashboard simplified to focus on per-event deep dive -->
+
+        <div class="analytics-section">
+            <h2>Participant Demographics</h2>
+            <% if (demographics) { %>
+                <div class="demographics-grid">
+                    <div class="stat-card">
+                        <h3>Total Participants</h3>
+                        <p class="stat-number"><%= demographics.total_participants || 0 %></p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Unique Emails</h3>
+                        <p class="stat-number"><%= demographics.unique_emails || 0 %></p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Average Age</h3>
+                        <p class="stat-number"><%= demographics.avg_age ? Math.round(demographics.avg_age) : 'N/A' %></p>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+<%- include('../partials/footer') %>
+

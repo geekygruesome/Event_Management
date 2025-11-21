@@ -1,0 +1,67 @@
+<%- include('../partials/header', { title: 'My Profile' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>My Profile</h1>
+        </div>
+
+        <div class="profile-section">
+            <div class="profile-card">
+                <form id="profile-form">
+                    <div class="form-group">
+                        <label for="profile-name">Full Name</label>
+                        <input type="text" id="profile-name" value="<%= participant.name || '' %>" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="profile-email">Email</label>
+                        <input type="email" id="profile-email" value="<%= participant.email || '' %>" disabled>
+                        <small>Email cannot be changed</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="profile-phone">Phone</label>
+                        <input type="tel" id="profile-phone" value="<%= participant.phone || '' %>">
+                    </div>
+                    <div class="form-group">
+                        <label for="profile-dob">Date of Birth</label>
+                        <input type="date" id="profile-dob" value="<%= participant.DOB ? new Date(participant.DOB).toISOString().split('T')[0] : '' %>">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+` }) %>
+
+<script>
+document.getElementById('profile-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const data = {
+        name: document.getElementById('profile-name').value,
+        phone: document.getElementById('profile-phone').value,
+        dob: document.getElementById('profile-dob').value
+    };
+    
+    try {
+        const response = await fetch('/participant/profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Profile updated successfully!');
+            location.reload();
+        } else {
+            alert('Failed to update profile');
+        }
+    } catch (error) {
+        alert('Error updating profile');
+        console.error(error);
+    }
+});
+</script>
+
+<%- include('../partials/footer') %>
+

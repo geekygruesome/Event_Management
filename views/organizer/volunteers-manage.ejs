@@ -1,0 +1,137 @@
+<%- include('../partials/header', { title: 'Manage Volunteers' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Manage Volunteers</h1>
+            <button class="btn btn-primary" onclick="openVolunteerModal()">+ Create Volunteer</button>
+        </div>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
+
+        <div class="volunteers-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (volunteers && volunteers.length > 0) { %>
+                        <% volunteers.forEach(v => { %>
+                            <tr>
+                                <td><strong><%= v.name %></strong></td>
+                                <td><%= v.email %></td>
+                                <td><%= v.phone || 'N/A' %></td>
+                                <td>
+                                    <button class="btn btn-sm" onclick="editVolunteer(<%= v.volunteer_id %>, '<%= v.name %>', '<%= v.email %>', '<%= v.phone || '' %>')">Edit</button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteVolunteer(<%= v.volunteer_id %>)">Delete</button>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr><td colspan="4" class="no-data">No volunteers found.</td></tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Volunteer Modal -->
+    <div id="volunteer-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeVolunteerModal()">&times;</span>
+            <h2 id="volunteer-modal-title">Create Volunteer</h2>
+            <form id="volunteer-form">
+                <input type="hidden" id="volunteer-id">
+                <div class="form-group">
+                    <label for="volunteer-name">Full Name</label>
+                    <input type="text" id="volunteer-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="volunteer-email">Email</label>
+                    <input type="email" id="volunteer-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="volunteer-phone">Phone (Optional)</label>
+                    <input type="tel" id="volunteer-phone">
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </form>
+        </div>
+    </div>
+
+<%- include('../partials/footer') %>
+
+<script>
+function openVolunteerModal() {
+    document.getElementById('volunteer-modal-title').textContent = 'Create Volunteer';
+    document.getElementById('volunteer-form').reset();
+    document.getElementById('volunteer-id').value = '';
+    document.getElementById('volunteer-modal').style.display = 'block';
+}
+
+function closeVolunteerModal() {
+    document.getElementById('volunteer-modal').style.display = 'none';
+}
+
+function editVolunteer(id, name, email, phone) {
+    document.getElementById('volunteer-modal-title').textContent = 'Edit Volunteer';
+    document.getElementById('volunteer-id').value = id;
+    document.getElementById('volunteer-name').value = name;
+    document.getElementById('volunteer-email').value = email;
+    document.getElementById('volunteer-phone').value = phone || '';
+    document.getElementById('volunteer-modal').style.display = 'block';
+}
+
+async function deleteVolunteer(id) {
+    if (!confirm('Delete this volunteer?')) return;
+    try {
+        const response = await fetch(`/organizer/volunteers/${id}`, { method: 'DELETE' });
+        const data = await response.json();
+        if (data.success) {
+            alert('Volunteer deleted successfully');
+            location.reload();
+        } else {
+            alert(data.error || 'Failed to delete volunteer');
+        }
+    } catch (e) {
+        alert('Error deleting volunteer');
+        console.error(e);
+    }
+}
+
+document.getElementById('volunteer-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('volunteer-id').value;
+    const body = {
+        name: document.getElementById('volunteer-name').value,
+        email: document.getElementById('volunteer-email').value,
+        phone: document.getElementById('volunteer-phone').value,
+    };
+    const url = id ? `/organizer/volunteers/${id}` : '/organizer/volunteers/create';
+    const method = id ? 'PUT' : 'POST';
+
+    try {
+        const res = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (data.success) {
+            alert(id ? 'Volunteer updated' : 'Volunteer created');
+            closeVolunteerModal();
+            location.reload();
+        } else {
+            alert(data.error || data.details || 'Failed to save volunteer');
+        }
+    } catch (e) {
+        alert('Error saving volunteer');
+        console.error(e);
+    }
+});
+</script>

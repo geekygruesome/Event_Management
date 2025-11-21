@@ -1,0 +1,45 @@
+<%- include('../partials/header', { title: 'Participant Dashboard' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Participant Dashboard</h1>
+            <p>Welcome, <%= user.name %>!</p>
+        </div>
+
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>My Registrations</h2>
+                <a href="/participant/events" class="btn btn-primary">Browse Events</a>
+            </div>
+
+            <% if (registrations && registrations.length > 0) { %>
+                <div class="registrations-grid">
+                    <% registrations.forEach(reg => { %>
+                        <div class="registration-card">
+                            <div class="card-header">
+                                <h3><%= reg.event_name %></h3>
+                                <span class="event-type-badge"><%= reg.type %></span>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Ticket:</strong> <%= reg.ticket_no %></p>
+                                <p><strong>Status:</strong> 
+                                    <span class="payment-status <%= reg.payment_status.toLowerCase() %>">
+                                        <%= reg.payment_status %>
+                                    </span>
+                                </p>
+                                <p><strong>Date:</strong> <%= new Date(reg.start_datetime).toLocaleDateString() %></p>
+                                <p><strong>Venue:</strong> <%= reg.venue_name || 'TBA' %></p>
+                            </div>
+                            <div class="card-actions">
+                                <a href="/events/<%= reg.event_id %>" class="btn btn-sm">View Event</a>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <p class="no-data">You haven't registered for any events yet. <a href="/participant/events">Browse events</a> to get started!</p>
+            <% } %>
+        </div>
+    </div>
+
+<%- include('../partials/footer') %>
+

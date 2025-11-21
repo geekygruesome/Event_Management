@@ -1,0 +1,142 @@
+<%- include('../partials/header', { title: 'Event Details' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1><%= event.name %></h1>
+            <p><span class="badge"><%= event.type %></span></p>
+        </div>
+
+        <div class="event-details">
+            <div class="event-info-grid">
+                <div class="info-section">
+                    <h2>Event Information</h2>
+                    <div class="info-item">
+                        <strong>Start:</strong>
+                        <span><%= new Date(event.start_datetime).toLocaleString('en-US') %></span>
+                    </div>
+                    <div class="info-item">
+                        <strong>End:</strong>
+                        <span><%= new Date(event.end_datetime).toLocaleString('en-US') %></span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Venue:</strong>
+                        <span><%= event.venue_name %> (<%= event.location || 'N/A' %>)</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Capacity:</strong>
+                        <span><%= event.capacity || 'N/A' %></span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Participants:</strong>
+                        <span><%= event.participant_count || 0 %></span>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h2>Organizer</h2>
+                    <div class="organizer-info">
+                        <p><strong><%= event.organizer_name %></strong></p>
+                        <p>📧 <%= event.organizer_email %></p>
+                        <p>📞 <%= event.organizer_phone || 'N/A' %></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>Contacts</h2>
+            </div>
+            <% if (contacts && contacts.length > 0) { %>
+                <div class="contacts-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Role</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% contacts.forEach(c => { %>
+                                <tr>
+                                    <td><span class="badge"><%= c.Role %></span></td>
+                                    <td><strong><%= c.name %></strong></td>
+                                    <td><%= c.email %></td>
+                                    <td><%= c.phone || 'N/A' %></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <p class="no-data">No contacts available.</p>
+            <% } %>
+        </div>
+
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>Registrations Summary</h2>
+            </div>
+            <% if (registrations && registrations.length > 0) { %>
+                <div class="stats-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% registrations.forEach(r => { %>
+                                <tr>
+                                    <td><span class="badge"><%= r.payment_status %></span></td>
+                                    <td><%= r.count %></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <p class="no-data">No registrations data.</p>
+            <% } %>
+        </div>
+
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>Teams</h2>
+            </div>
+            <% if (teams && teams.length > 0) { %>
+                <div class="teams-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Team Name</th>
+                                <th>Members</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% teams.forEach(t => { %>
+                                <tr>
+                                    <td>
+                                        <a href="/analyst/events/<%= event.event_id %>/teams/<%= t.team_id %>">
+                                            <strong><%= t.team_name %></strong>
+                                        </a>
+                                    </td>
+                                    <td><%= t.member_count || 0 %></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <p class="no-data">No teams for this event.</p>
+            <% } %>
+        </div>
+
+        <div class="event-actions">
+            <a href="/analyst/registrations" class="btn btn-secondary">Back to Reports</a>
+        </div>
+    </div>
+
+<%- include('../partials/footer') %>

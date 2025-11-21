@@ -1,0 +1,44 @@
+<%- include('../partials/header', { title: 'Registration Analysis' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Registration Analysis</h1>
+        </div>
+
+        <% if (registrations && registrations.length > 0) { %>
+            <div class="reports-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Type</th>
+                            <th>Date</th>
+                            <th>Total Registrations</th>
+                            <th>Paid</th>
+                            <th>Pending</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% registrations.forEach(reg => { %>
+                            <tr>
+                                <td>
+                                    <strong>
+                                        <a href="/analyst/events/<%= reg.event_id %>"><%= reg.event_name %></a>
+                                    </strong>
+                                </td>
+                                <td><span class="badge"><%= reg.type %></span></td>
+                                <td><%= new Date(reg.start_datetime).toLocaleDateString() %></td>
+                                <td><%= reg.total_registrations || 0 %></td>
+                                <td><%= reg.paid_count || 0 %></td>
+                                <td><%= reg.pending_count || 0 %></td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        <% } else { %>
+            <p class="no-data">No registration data available.</p>
+        <% } %>
+    </div>
+
+<%- include('../partials/footer') %>
+

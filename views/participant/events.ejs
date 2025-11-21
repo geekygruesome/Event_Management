@@ -1,0 +1,74 @@
+<%- include('../partials/header', { title: 'Browse Events' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Browse Events</h1>
+        </div>
+
+        <div id="events-container" class="events-grid">
+            <% if (events && events.length > 0) { %>
+                <% events.forEach(event => { %>
+                    <div class="event-card">
+                        <div class="event-header">
+                            <h3><%= event.name %></h3>
+                            <span class="event-type-badge"><%= event.type %></span>
+                        </div>
+                        <div class="event-body">
+                            <p class="event-date">
+                                📅 <%= new Date(event.start_datetime).toLocaleDateString('en-US', { 
+                                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+                                }) %>
+                            </p>
+                            <p class="event-location">📍 <%= event.venue_name || 'TBA' %></p>
+                            <p class="event-organizer">👤 <%= event.organizer_name || 'TBA' %></p>
+                            <p class="event-participants">👥 <%= event.participant_count || 0 %> / <%= event.capacity || 'N/A' %> participants</p>
+                            <% if (event.capacity) { %>
+                                <div class="capacity-bar">
+                                    <div class="capacity-fill" style="width: <%= Math.min(100, (event.participant_count || 0) / event.capacity * 100) %>%"></div>
+                                    <span><%= event.participant_count || 0 %> / <%= event.capacity %></span>
+                                </div>
+                            <% } %>
+                        </div>
+                        <div class="event-footer">
+                            <a href="/events/<%= event.event_id %>" class="btn btn-sm">View Details</a>
+                            <% if (event.is_registered > 0) { %>
+                                <span class="badge badge-success">Registered</span>
+                            <% } else { %>
+                                <button class="btn btn-sm btn-primary" onclick="registerForEvent(<%= event.event_id %>)">Register</button>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <p class="no-data">No events available.</p>
+            <% } %>
+        </div>
+    </div>
+` }) %>
+
+<script>
+async function registerForEvent(eventId) {
+    if (!confirm('Register for this event?')) return;
+    
+    try {
+        const response = await fetch(`/participant/events/${eventId}/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('Successfully registered for event!');
+            location.reload();
+        } else {
+            alert(data.error || data.details || 'Failed to register. The venue may be at full capacity.');
+        }
+    } catch (error) {
+        alert('Error registering for event');
+        console.error(error);
+    }
+}
+</script>
+
+<%- include('../partials/footer') %>
+

@@ -1,0 +1,36 @@
+<%- include('../partials/header', { title: 'Team Analysis' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Team Analysis</h1>
+        </div>
+
+        <% if (teamStats && teamStats.length > 0) { %>
+            <div class="reports-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Total Teams</th>
+                            <th>Total Team Members</th>
+                            <th>Average Team Size</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% teamStats.forEach(stat => { %>
+                            <tr>
+                                <td><strong><%= stat.event_name %></strong></td>
+                                <td><%= stat.total_teams || 0 %></td>
+                                <td><%= stat.total_team_members || 0 %></td>
+                                <td><%= (parseFloat(stat.avg_team_size) || 0).toFixed(2) %></td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        <% } else { %>
+            <p class="no-data">No team data available.</p>
+        <% } %>
+    </div>
+
+<%- include('../partials/footer') %>
+

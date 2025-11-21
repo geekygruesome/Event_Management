@@ -1,0 +1,75 @@
+<%- include('partials/header', { title: 'Events' }) %>
+    <div class="container">
+        <div class="page-header">
+            <h1>All Events</h1>
+            <div class="search-bar">
+                <input type="text" id="search-input" placeholder="Search events..." onkeyup="filterEvents()">
+                <select id="type-filter" onchange="filterEvents()">
+                    <option value="">All Types</option>
+                    <option value="Hackathon">Hackathon</option>
+                    <option value="Ideathon">Ideathon</option>
+                    <option value="Workshop">Workshop</option>
+                    <option value="Seminar">Seminar</option>
+                    <option value="Contest">Contest</option>
+                    <option value="Expo">Expo</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="events-container" class="events-grid">
+            <% if (events && events.length > 0) { %>
+                <% events.forEach(event => { %>
+                    <div class="event-card" data-name="<%= event.name.toLowerCase() %>" data-type="<%= event.type %>">
+                        <div class="event-header">
+                            <h3><%= event.name %></h3>
+                            <span class="event-type-badge"><%= event.type %></span>
+                        </div>
+                        <div class="event-body">
+                            <p class="event-date">
+                                📅 <%= new Date(event.start_datetime).toLocaleDateString('en-US', { 
+                                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+                                    hour: '2-digit', minute: '2-digit'
+                                }) %>
+                            </p>
+                            <p class="event-location">📍 <%= event.venue_name || 'TBA' %></p>
+                            <p class="event-organizer">👤 <%= event.organizer_name || 'TBA' %></p>
+                            <p class="event-participants">👥 <%= event.participant_count || 0 %> participants</p>
+                            <% if (event.capacity) { %>
+                                <div class="capacity-bar">
+                                    <div class="capacity-fill" style="width: <%= Math.min(100, (event.participant_count || 0) / event.capacity * 100) %>%"></div>
+                                    <span><%= event.participant_count || 0 %> / <%= event.capacity %></span>
+                                </div>
+                            <% } %>
+                        </div>
+                        <div class="event-footer">
+                            <a href="/events/<%= event.event_id %>" class="btn btn-primary">View Details</a>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <p class="no-events">No events found.</p>
+            <% } %>
+        </div>
+    </div>
+` }) %>
+
+<script>
+function filterEvents() {
+    const search = document.getElementById('search-input').value.toLowerCase();
+    const type = document.getElementById('type-filter').value;
+    const cards = document.querySelectorAll('.event-card');
+    
+    cards.forEach(card => {
+        const name = card.dataset.name;
+        const cardType = card.dataset.type;
+        
+        const matchesSearch = name.includes(search);
+        const matchesType = !type || cardType === type;
+        
+        card.style.display = (matchesSearch && matchesType) ? 'block' : 'none';
+    });
+}
+</script>
+
+<%- include('partials/footer') %>
+

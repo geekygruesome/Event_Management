@@ -1,0 +1,157 @@
+<%- include('partials/header', { title: 'Event Details' }) %>
+    <div class="container">
+        <div class="event-details">
+            <div class="event-header-large">
+                <h1><%= event.name %></h1>
+                <span class="event-type-badge large"><%= event.type %></span>
+            </div>
+
+            <div class="event-info-grid">
+                <div class="event-main">
+                    <div class="info-section">
+                        <h2>Event Information</h2>
+                        <div class="info-item">
+                            <strong>Start:</strong>
+                            <span><%= new Date(event.start_datetime).toLocaleString('en-US') %></span>
+                        </div>
+                        <div class="info-item">
+                            <strong>End:</strong>
+                            <span><%= new Date(event.end_datetime).toLocaleString('en-US') %></span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Venue:</strong>
+                            <span><%= event.venue_name || 'TBA' %></span>
+                            <% if (event.location) { %>
+                                <span class="location">(<%= event.location %>)</span>
+                            <% } %>
+                        </div>
+                        <div class="info-item">
+                            <strong>Capacity:</strong>
+                            <span><%= event.participant_count || 0 %> / <%= event.capacity || 'N/A' %> participants</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Budget:</strong>
+                            <span>₹<%= parseFloat(event.budget).toLocaleString('en-IN') %></span>
+                        </div>
+                    </div>
+
+                    <div class="info-section">
+                        <h2>Organizer</h2>
+                        <div class="organizer-info">
+                            <p><strong><%= event.organizer_name || 'TBA' %></strong></p>
+                            <% if (event.organizer_email) { %>
+                                <p>📧 <%= event.organizer_email %></p>
+                            <% } %>
+                            <% if (event.organizer_phone) { %>
+                                <p>📞 <%= event.organizer_phone %></p>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <% if (event.participants && event.participants.length > 0) { %>
+                        <div class="info-section">
+                            <h2>Participants (<%= event.participants.length %>)</h2>
+                            <div class="participants-list">
+                                <% event.participants.forEach(participant => { %>
+                                    <div class="participant-item">
+                                        <strong><%= participant.name %></strong>
+                                        <span class="ticket">Ticket: <%= participant.ticket_no %></span>
+                                        <span class="payment-status <%= participant.payment_status.toLowerCase() %>">
+                                            <%= participant.payment_status %>
+                                        </span>
+                                    </div>
+                                <% }); %>
+                            </div>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="event-actions">
+                <a href="/events" class="btn btn-secondary">Back to Events</a>
+                <% if (user && role === 'participant') { %>
+                    <button id="register-btn" class="btn btn-primary" onclick="registerForEvent(<%= event.event_id %>)">
+                        Register for Event
+                    </button>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <% if (event.teams && event.teams.length > 0) { %>
+        <div class="container" style="margin-top:2rem;">
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h2>Teams in this Event</h2>
+                </div>
+                <div class="teams-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Team Name</th>
+                                <th>Members</th>
+                                <% if (user && role === 'participant') { %><th>Action</th><% } %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% event.teams.forEach(t => { %>
+                                <tr>
+                                    <td><strong><%= t.team_name %></strong></td>
+                                    <td><%= t.member_count %> / 4</td>
+                                    <% if (user && role === 'participant') { %>
+                                        <td>
+                                            <button class="btn btn-sm" onclick="joinTeam(<%= t.team_id %>)" <%= t.member_count >= 4 ? 'disabled' : '' %> >Join</button>
+                                        </td>
+                                    <% } %>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    <% } %>
+
+` }) %>
+
+<script>
+async function registerForEvent(eventId) {
+    try {
+        const response = await fetch(`/participant/events/${eventId}/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('Successfully registered for event!');
+            location.reload();
+        } else {
+            alert(data.error || data.details || 'Failed to register');
+        }
+    } catch (error) {
+        alert('Error registering for event');
+        console.error(error);
+    }
+}
+
+async function joinTeam(teamId) {
+    try {
+        const res = await fetch(`/participant/teams/${teamId}/join`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+        const data = await res.json();
+        if (data.success) {
+            alert('Joined team successfully');
+            location.reload();
+        } else {
+            alert(data.error || data.details || 'Failed to join team');
+        }
+    } catch (e) {
+        alert('Error joining team');
+        console.error(e);
+    }
+}
+</script>
+
+<%- include('partials/footer') %>
+

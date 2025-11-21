@@ -1,0 +1,39 @@
+<%- include('../partials/header', { title: 'Volunteer Dashboard' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Volunteer Dashboard</h1>
+            <p>Welcome, <%= user.name %>!</p>
+        </div>
+
+        <div class="dashboard-section">
+            <h2>My Assigned Events</h2>
+
+            <% if (events && events.length > 0) { %>
+                <div class="events-grid">
+                    <% events.forEach(event => { %>
+                        <div class="event-card">
+                            <div class="event-header">
+                                <h3><%= event.name %></h3>
+                                <span class="event-type-badge"><%= event.type %></span>
+                            </div>
+                            <div class="event-body">
+                                <p><strong>Task:</strong> <%= event.task %></p>
+                                <p><strong>Date:</strong> <%= new Date(event.start_datetime).toLocaleDateString() %></p>
+                                <p><strong>Venue:</strong> <%= event.venue_name || 'TBA' %></p>
+                                <p><strong>Organizer:</strong> <%= event.organizer_name || 'TBA' %></p>
+                                <p><strong>Participants:</strong> <%= event.participant_count || 0 %></p>
+                            </div>
+                            <div class="event-footer">
+                                <a href="/volunteer/events/<%= event.event_id %>" class="btn btn-primary">View Details & Contacts</a>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <p class="no-data">You haven't been assigned to any events yet.</p>
+            <% } %>
+        </div>
+    </div>
+
+<%- include('../partials/footer') %>
+

@@ -1,0 +1,62 @@
+<%- include('../partials/header', { title: 'Manage Teams' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Manage Teams</h1>
+        </div>
+
+        <% if (teams && teams.length > 0) { %>
+            <div class="teams-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Team Name</th>
+                            <th>Event</th>
+                            <th>Members</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% teams.forEach(team => { %>
+                            <tr>
+                                <td><strong><%= team.team_name %></strong></td>
+                                <td><%= team.event_name %></td>
+                                <td><%= team.member_count || 0 %></td>
+                                <td>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteTeam(<%= team.team_id %>)">Delete</button>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        <% } else { %>
+            <p class="no-data">No teams found.</p>
+        <% } %>
+    </div>
+
+<%- include('../partials/footer') %>
+
+<script>
+async function deleteTeam(teamId) {
+    if (!confirm('Are you sure you want to delete this team?')) return;
+    
+    try {
+        const response = await fetch(`/organizer/teams/${teamId}`, {
+            method: 'DELETE'
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('Team deleted successfully');
+            location.reload();
+        } else {
+            alert('Failed to delete team');
+        }
+    } catch (error) {
+        alert('Error deleting team');
+        console.error(error);
+    }
+}
+</script>
+

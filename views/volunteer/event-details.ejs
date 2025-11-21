@@ -1,0 +1,76 @@
+<%- include('../partials/header', { title: 'Event Details' }) %>
+    <div class="container">
+        <div class="event-details">
+            <div class="event-header-large">
+                <h1><%= event.name %></h1>
+                <span class="event-type-badge large"><%= event.type %></span>
+            </div>
+
+            <div class="volunteer-task">
+                <h2>Your Task</h2>
+                <p class="task-badge"><%= task %></p>
+            </div>
+
+            <div class="event-info-section">
+                <h2>Event Information</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <strong>Start:</strong>
+                        <span><%= new Date(event.start_datetime).toLocaleString('en-US') %></span>
+                    </div>
+                    <div class="info-item">
+                        <strong>End:</strong>
+                        <span><%= new Date(event.end_datetime).toLocaleString('en-US') %></span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Venue:</strong>
+                        <span><%= event.venue_name || 'TBA' %></span>
+                        <% if (event.location) { %>
+                            <span class="location">(<%= event.location %>)</span>
+                        <% } %>
+                    </div>
+                    <div class="info-item">
+                        <strong>Participants:</strong>
+                        <span><%= event.participant_count || 0 %></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contacts-section">
+                <h2>Event Contact List</h2>
+                <% if (contacts && contacts.length > 0) { %>
+                    <div class="contacts-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Role</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% contacts.forEach(contact => { %>
+                                    <tr>
+                                        <td><span class="badge"><%= contact.Role %></span></td>
+                                        <td><strong><%= contact.name %></strong></td>
+                                        <td><%= contact.email %></td>
+                                        <td><%= contact.phone || 'N/A' %></td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } else { %>
+                    <p class="no-data">No contacts available.</p>
+                <% } %>
+            </div>
+
+            <div class="event-actions">
+                <a href="/volunteer/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+<%- include('../partials/footer') %>
+

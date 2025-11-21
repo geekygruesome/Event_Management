@@ -1,0 +1,232 @@
+<%- include('../partials/header', { title: 'My Teams' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>My Teams</h1>
+            <button class="btn btn-primary" onclick="openCreateTeamModal()">+ Create Team</button>
+        </div>
+
+        <div class="teams-section">
+            <% if (teams && teams.length > 0) { %>
+                <div class="teams-grid">
+                    <% teams.forEach(team => { %>
+                        <div class="team-card">
+                            <div class="team-header">
+                                <h3><%= team.team_name %></h3>
+                                <% if (team.is_leader) { %>
+                                    <span class="badge badge-success">Leader</span>
+                                <% } %>
+                            </div>
+                            <div class="team-body">
+                                <p><strong>Event:</strong> <%= team.event_name %></p>
+                                <p><strong>Members:</strong> <%= team.member_count || 0 %></p>
+                            </div>
+                            <div class="team-actions">
+                                <button class="btn btn-sm" onclick="viewTeamDetails('<%= team.team_id %>')">View Details</button>
+                                <% if (!team.is_leader) { %>
+                                    <button class="btn btn-sm" onclick="openAddMemberModal('<%= team.team_id %>')">Add Member</button>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <p class="no-data">You're not part of any teams yet.</p>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Create Team Modal -->
+    <div id="create-team-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCreateTeamModal()">&times;</span>
+            <h2>Create New Team</h2>
+            <form id="create-team-form">
+                <div class="form-group">
+                    <label for="team-registration">Select Event Registration</label>
+                    <select id="team-registration" required>
+                        <option value="">Select Registration</option>
+                        <% if (registrations && registrations.length > 0) { %>
+                            <% registrations.forEach(reg => { %>
+                                <option value="<%= reg.reg_id %>" data-event="<%= reg.event_name %>">
+                                    <%= reg.event_name %> (Reg: <%= reg.reg_id %>)
+                                </option>
+                            <% }); %>
+                        <% } else { %>
+                            <option value="" disabled>No registrations available</option>
+                        <% } %>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="team-name">Team Name</label>
+                    <input type="text" id="team-name" required placeholder="Enter team name">
+                </div>
+                <button type="submit" class="btn btn-primary">Create Team</button>
+            </form>
+        </div>
+    </div>
+
+<script>
+function openCreateTeamModal() {
+    document.getElementById('create-team-modal').style.display = 'block';
+}
+
+function closeCreateTeamModal() {
+    document.getElementById('create-team-modal').style.display = 'none';
+}
+
+document.getElementById('create-team-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const regId = document.getElementById('team-registration').value;
+    const teamName = document.getElementById('team-name').value;
+    
+    try {
+        const response = await fetch('/participant/teams/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reg_id: regId, team_name: teamName })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('Team created successfully!');
+            location.reload();
+        } else {
+            alert(data.error || data.details || 'Failed to create team');
+        }
+    } catch (error) {
+        alert('Error creating team');
+        console.error(error);
+    }
+});
+</script>
+
+<!-- Team Details Modal -->
+<div id="team-details-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeTeamDetailsModal()">&times;</span>
+        <h2 id="team-details-title">Team Details</h2>
+        <div id="team-details-body"></div>
+    </div>
+</div>
+
+<!-- Add Member Modal -->
+<div id="add-member-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeAddMemberModal()">&times;</span>
+        <h2>Add Member to Team</h2>
+        <form id="add-member-form">
+            <input type="hidden" id="add-member-team-id">
+            <div class="form-group">
+                <label for="member-email">Participant Email (must be registered for this event)</label>
+                <input type="email" id="member-email" placeholder="example@email.com" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Member</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function openAddMemberModal(teamId) {
+    document.getElementById('add-member-team-id').value = teamId;
+    document.getElementById('member-email').value = '';
+    document.getElementById('add-member-modal').style.display = 'block';
+}
+
+function closeAddMemberModal() {
+    document.getElementById('add-member-modal').style.display = 'none';
+}
+
+document.getElementById('add-member-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const teamId = document.getElementById('add-member-team-id').value;
+    const email = document.getElementById('member-email').value;
+    try {
+        const res = await fetch(`/participant/teams/${teamId}/add-member`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (data.success) {
+            alert('Member added');
+            closeAddMemberModal();
+            viewTeamDetails(teamId);
+        } else {
+            alert(data.error || data.details || 'Failed to add member');
+        }
+    } catch (err) {
+        alert('Error adding member');
+        console.error(err);
+    }
+});
+
+function closeTeamDetailsModal() {
+    document.getElementById('team-details-modal').style.display = 'none';
+}
+
+async function viewTeamDetails(teamId) {
+    try {
+        const response = await fetch(`/participant/teams/${teamId}`);
+        const data = await response.json();
+        
+        if (data.team) {
+            const leader = data.members.find(m => m.is_leader);
+            const membersList = data.members.map(m => {
+                // Show Promote button to requester if they are current leader and this member is not the leader
+                let actions = '';
+                if (data.isRequesterLeader && !m.is_leader) {
+                    actions = ` <button class="btn btn-sm" onclick="promoteMember(${data.team.team_id}, ${m.reg_id})">Promote</button>`;
+                }
+                return `<li id="member-${m.team_member_id}">${m.participant_name} ${m.is_leader ? '<span class="badge badge-success">Leader</span>' : ''} - ${m.email} ${actions}</li>`;
+            }).join('');
+
+            const html = `
+                <div class="info-section">
+                    <h3>${data.team.team_name}</h3>
+                    <p><strong>Event:</strong> ${data.team.event_name}</p>
+                    <p><strong>Type:</strong> ${data.team.type}</p>
+                    <p><strong>Schedule:</strong> ${new Date(data.team.start_datetime).toLocaleString()} - ${new Date(data.team.end_datetime).toLocaleString()}</p>
+                    <p><strong>Venue:</strong> ${data.team.venue_name || 'TBA'} ${data.team.location ? '(' + data.team.location + ')' : ''}</p>
+                </div>
+                <div class="info-section">
+                    <h3>Members</h3>
+                    <ul>${membersList}</ul>
+                </div>
+            `;
+            document.getElementById('team-details-title').textContent = 'Team Details';
+            document.getElementById('team-details-body').innerHTML = html;
+            document.getElementById('team-details-modal').style.display = 'block';
+        }
+    } catch (error) {
+        console.error(error);
+        alert('Error loading team details');
+    }
+}
+
+async function promoteMember(teamId, newRegId) {
+    if (!confirm('Are you sure you want to promote this member to team leader?')) return;
+    try {
+        const res = await fetch(`/participant/teams/${teamId}/promote`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ new_reg_id: newRegId })
+        });
+        const data = await res.json();
+        if (data.success) {
+            alert('Leader changed successfully');
+            // Reload the modal details to reflect new leader
+            viewTeamDetails(teamId);
+        } else {
+            alert(data.error || data.details || 'Failed to promote member');
+        }
+    } catch (err) {
+        console.error('Promote error', err);
+        alert('Error promoting member');
+    }
+}
+</script>
+
+<%- include('../partials/footer') %>
+

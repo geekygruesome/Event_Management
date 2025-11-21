@@ -1,0 +1,143 @@
+<%- include('../partials/header', { title: 'Manage Volunteers' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Manage Volunteers</h1>
+            <button class="btn btn-primary" onclick="openAssignModal()">+ Assign Volunteer</button>
+        </div>
+
+        <div class="volunteers-section">
+            <% if (eventVolunteers && eventVolunteers.length > 0) { %>
+                <div class="volunteers-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Event</th>
+                                <th>Volunteer</th>
+                                <th>Task</th>
+                                <th>Contact</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% eventVolunteers.forEach(ev => { %>
+                                <% if (ev.volunteer_id) { %>
+                                    <tr>
+                                        <td><%= ev.event_name %></td>
+                                        <td><strong><%= ev.volunteer_name %></strong></td>
+                                        <td><%= ev.task %></td>
+                                        <td>
+                                            <%= ev.volunteer_email %><br>
+                                            <%= ev.volunteer_phone %>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-danger" onclick="removeVolunteer(<%= ev.event_volunteer_id %>)">Remove</button>
+                                        </td>
+                                    </tr>
+                                <% } %>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <p class="no-data">No volunteers assigned yet.</p>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Assign Volunteer Modal -->
+    <div id="assign-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAssignModal()">&times;</span>
+            <h2>Assign Volunteer to Event</h2>
+            <form id="assign-form">
+                <div class="form-group">
+                    <label for="assign-event">Event</label>
+                    <select id="assign-event" required>
+                        <option value="">Select Event</option>
+                        <% events.forEach(event => { %>
+                            <option value="<%= event.event_id %>"><%= event.name %></option>
+                        <% }); %>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="assign-volunteer">Volunteer</label>
+                    <select id="assign-volunteer" required>
+                        <option value="">Select Volunteer</option>
+                        <% volunteers.forEach(volunteer => { %>
+                            <option value="<%= volunteer.volunteer_id %>"><%= volunteer.name %> (<%= volunteer.email %>)</option>
+                        <% }); %>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="assign-task">Task</label>
+                    <input type="text" id="assign-task" placeholder="e.g., Registration Desk" value="General Help">
+                </div>
+                <button type="submit" class="btn btn-primary">Assign</button>
+            </form>
+        </div>
+    </div>
+
+<%- include('../partials/footer') %>
+
+<script>
+function openAssignModal() {
+    document.getElementById('assign-modal').style.display = 'block';
+}
+
+function closeAssignModal() {
+    document.getElementById('assign-modal').style.display = 'none';
+}
+
+async function removeVolunteer(id) {
+    if (!confirm('Remove this volunteer from the event?')) return;
+    
+    try {
+        const response = await fetch(`/organizer/volunteers/assignment/${id}`, {
+            method: 'DELETE'
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('Volunteer removed successfully');
+            location.reload();
+        } else {
+            alert('Failed to remove volunteer');
+        }
+    } catch (error) {
+        alert('Error removing volunteer');
+        console.error(error);
+    }
+}
+
+document.getElementById('assign-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const data = {
+        event_id: document.getElementById('assign-event').value,
+        volunteer_id: document.getElementById('assign-volunteer').value,
+        task: document.getElementById('assign-task').value
+    };
+    
+    try {
+        const response = await fetch('/organizer/volunteers/assign', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Volunteer assigned successfully');
+            location.reload();
+        } else {
+            alert(result.error || result.details || 'Failed to assign volunteer');
+        }
+    } catch (error) {
+        alert('Error assigning volunteer');
+        console.error(error);
+    }
+});
+</script>
+

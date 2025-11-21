@@ -1,0 +1,94 @@
+<%- include('../partials/header', { title: 'Manage Events' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Manage Events</h1>
+            <button class="btn btn-primary" onclick="openEventModal()">+ Create New Event</button>
+        </div>
+
+        <div id="events-container" class="events-grid">
+            <% if (events && events.length > 0) { %>
+                <% events.forEach(event => { %>
+                    <div class="event-card" data-id="<%= event.event_id %>">
+                        <div class="event-header">
+                            <h3><%= event.name %></h3>
+                            <span class="event-type-badge"><%= event.type %></span>
+                        </div>
+                        <div class="event-body">
+                            <p><strong>Date:</strong> <%= new Date(event.start_datetime).toLocaleDateString() %></p>
+                            <p><strong>Venue:</strong> <%= event.venue_name || 'TBA' %></p>
+                            <p><strong>Participants:</strong> <%= event.participant_count || 0 %> / <%= event.capacity || 'N/A' %></p>
+                            <p><strong>Budget:</strong> ₹<%= parseFloat(event.budget).toLocaleString('en-IN') %></p>
+                        </div>
+                        <div class="event-actions">
+                            <button class="btn btn-sm" onclick="editEvent(<%= event.event_id %>)">Edit</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteEvent(<%= event.event_id %>)">Delete</button>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <p class="no-data">No events found. Create your first event!</p>
+            <% } %>
+        </div>
+    </div>
+
+<%- include('../partials/footer') %>
+
+    <!-- Event Modal -->
+    <div id="event-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEventModal()">&times;</span>
+            <h2 id="modal-title">Create Event</h2>
+            <form id="event-form">
+                <input type="hidden" id="event-id">
+                <div class="form-group">
+                    <label for="event-name">Event Name</label>
+                    <input type="text" id="event-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="event-type">Type</label>
+                    <select id="event-type" required>
+                        <option value="Hackathon">Hackathon</option>
+                        <option value="Ideathon">Ideathon</option>
+                        <option value="Workshop">Workshop</option>
+                        <option value="Seminar">Seminar</option>
+                        <option value="Contest">Contest</option>
+                        <option value="Expo">Expo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="event-budget">Budget</label>
+                    <input type="number" id="event-budget" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="event-start">Start Date & Time</label>
+                    <input type="datetime-local" id="event-start" required>
+                </div>
+                <div class="form-group">
+                    <label for="event-end">End Date & Time</label>
+                    <input type="datetime-local" id="event-end" required>
+                </div>
+                <div class="form-group">
+                    <label for="event-venue">Venue</label>
+                    <select id="event-venue" required>
+                        <option value="">Select Venue</option>
+                        <% venues.forEach(venue => { %>
+                            <option value="<%= venue.venue_id %>"><%= venue.name %> (<%= venue.location %>) - Capacity: <%= venue.capacity %></option>
+                        <% }); %>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="event-organizer">Organizer</label>
+                    <select id="event-organizer" required>
+                        <% organizers.forEach(org => { %>
+                            <option value="<%= org.org_id %>" <%= org.org_id == user.id ? 'selected' : '' %>><%= org.name %></option>
+                        <% }); %>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Event</button>
+            </form>
+        </div>
+    </div>
+` }) %>
+
+<script src="/js/organizer-events.js"></script>
+

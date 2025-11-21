@@ -1,0 +1,52 @@
+<%- include('../partials/header', { title: 'Reports' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Event Reports</h1>
+        </div>
+
+        <% if (events && events.length > 0) { %>
+            <div class="reports-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Event Name</th>
+                            <th>Type</th>
+                            <th>Date</th>
+                            <th>Venue</th>
+                            <th>Capacity</th>
+                            <th>Participants</th>
+                            <th>Utilization</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% events.forEach(event => { %>
+                            <tr>
+                                <td><strong><%= event.name %></strong></td>
+                                <td><span class="badge"><%= event.type %></span></td>
+                                <td><%= new Date(event.start_datetime).toLocaleDateString() %></td>
+                                <td><%= event.venue_name || 'TBA' %></td>
+                                <td><%= event.capacity || 'N/A' %></td>
+                                <td><%= event.participant_count || 0 %></td>
+                                <td>
+                                    <% if (event.capacity) { %>
+                                        <% const utilization = (event.participant_count || 0) / event.capacity * 100; %>
+                                        <div class="utilization-bar">
+                                            <div class="utilization-fill" style="width: <%= Math.min(100, utilization) %>%"></div>
+                                            <span><%= utilization.toFixed(1) %>%</span>
+                                        </div>
+                                    <% } else { %>
+                                        N/A
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        <% } else { %>
+            <p class="no-data">No events to report.</p>
+        <% } %>
+    </div>
+
+<%- include('../partials/footer') %>
+

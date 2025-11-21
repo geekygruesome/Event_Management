@@ -1,0 +1,143 @@
+<%- include('../partials/header', { title: 'Team Details' }) %>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1><%= team.team_name %></h1>
+            <p>Event: <strong><%= team.event_name %></strong></p>
+        </div>
+
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>Members</h2>
+            </div>
+            <% if (members && members.length > 0) { %>
+                <div class="teams-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% members.forEach(m => { %>
+                                <tr>
+                                    <td><strong><%= m.participant_name %></strong></td>
+                                    <td><%= m.email %></td>
+                                    <td>
+                                        <% if (m.is_leader) { %>
+                                            <span class="badge badge-success">Leader</span>
+                                        <% } else { %>
+                                            Member
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <p class="no-data">No members found.</p>
+            <% } %>
+        </div>
+
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>Organizer</h2>
+            </div>
+            <% if (organizers && organizers.length > 0) { %>
+                <div class="contacts-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% organizers.forEach(o => { %>
+                                <tr>
+                                    <td><strong><%= o.name %></strong></td>
+                                    <td><%= o.email %></td>
+                                    <td><%= o.phone || 'N/A' %></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <p class="no-data">No organizer contact available.</p>
+            <% } %>
+        </div>
+
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>Volunteers</h2>
+            </div>
+            <% if (volunteers && volunteers.length > 0) { %>
+                <div class="contacts-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Task</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% volunteers.forEach(v => { %>
+                                <tr>
+                                    <td><strong><%= v.name %></strong></td>
+                                    <td><%= v.email %></td>
+                                    <td><%= v.phone || 'N/A' %></td>
+                                    <td><%= v.task || 'General' %></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <p class="no-data">No volunteers assigned.</p>
+            <% } %>
+        </div>
+
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>All Registered Participants (Event)</h2>
+            </div>
+            <% if (participants && participants.length > 0) { %>
+                <div class="contacts-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Ticket</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% participants.forEach(p => { %>
+                                <tr>
+                                    <td><strong><%= p.name %></strong></td>
+                                    <td><%= p.email %></td>
+                                    <td><%= p.phone || 'N/A' %></td>
+                                    <td><%= p.ticket_no || 'N/A' %></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <p class="no-data">No participants registered for this event.</p>
+            <% } %>
+        </div>
+
+        <div class="event-actions">
+            <a href="/analyst/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+
+<%- include('../partials/footer') %>
